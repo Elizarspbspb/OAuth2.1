@@ -1,0 +1,492 @@
+[
+  {
+    "priority_score_percent": 100.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 36,
+    "rule_id": "python.jwt.security.jwt-hardcode.jwt-python-hardcoded-secret",
+    "short_verdict": "Код содержит захардкоженный JWT секрет, что может привести к утечке секретов и подделке токенов. Устраните использование захардкоженных секретов и используйте безопасные механизмы для хранения и использования секретов.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.0,
+      "impact_criticality": 1.0,
+      "short_verdict": "Код содержит захардкоженный JWT секрет, что может привести к утечке секретов и подделке токенов. Устраните использование захардкоженных секретов и используйте безопасные механизмы для хранения и использования секретов."
+    }
+  },
+  {
+    "priority_score_percent": 100.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 70,
+    "rule_id": "python.django.security.injection.raw-html-format.raw-html-format",
+    "short_verdict": "Функция использует прямой ввод пользователя в HTML без защиты, что может привести к XSS-атаке.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.0,
+      "impact_criticality": 1.0,
+      "short_verdict": "Функция использует прямой ввод пользователя в HTML без защиты, что может привести к XSS-атаке."
+    }
+  },
+  {
+    "priority_score_percent": 100.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 70,
+    "rule_id": "python.flask.security.injection.raw-html-concat.raw-html-format",
+    "short_verdict": "Функция использует прямой ввод пользователя в HTML без защиты, что может привести к XSS-атаке.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.0,
+      "impact_criticality": 1.0,
+      "short_verdict": "Функция использует прямой ввод пользователя в HTML без защиты, что может привести к XSS-атаке."
+    }
+  },
+  {
+    "priority_score_percent": 100.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 74,
+    "rule_id": "python.django.security.injection.sql.sql-injection-using-db-cursor-execute.sql-injection-db-cursor-execute",
+    "short_verdict": "SQL injection vulnerability due to direct user input in SQL query. Use Django's QuerySets instead.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.0,
+      "impact_criticality": 1.0,
+      "short_verdict": "SQL injection vulnerability due to direct user input in SQL query. Use Django's QuerySets instead."
+    }
+  },
+  {
+    "priority_score_percent": 100.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 77,
+    "rule_id": "python.lang.security.audit.formatted-sql-query.formatted-sql-query",
+    "short_verdict": "SQL-инъекция возможна из-за использования непараметризованных запросов. Используйте параметризованные запросы для защиты от SQL-инъекций.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.0,
+      "impact_criticality": 1.0,
+      "short_verdict": "SQL-инъекция возможна из-за использования непараметризованных запросов. Используйте параметризованные запросы для защиты от SQL-инъекций."
+    }
+  },
+  {
+    "priority_score_percent": 100.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 77,
+    "rule_id": "python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query",
+    "short_verdict": "SQL Injection vulnerability due to direct user input in SQL query. Use parameterized queries to mitigate.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.0,
+      "impact_criticality": 1.0,
+      "short_verdict": "SQL Injection vulnerability due to direct user input in SQL query. Use parameterized queries to mitigate."
+    }
+  },
+  {
+    "priority_score_percent": 100.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 77,
+    "rule_id": "python.django.security.injection.tainted-sql-string.tainted-sql-string",
+    "short_verdict": "SQL injection vulnerability detected. Immediate action required to use parameterized queries.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.0,
+      "impact_criticality": 1.0,
+      "short_verdict": "SQL injection vulnerability detected. Immediate action required to use parameterized queries."
+    }
+  },
+  {
+    "priority_score_percent": 100.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 77,
+    "rule_id": "python.flask.security.injection.tainted-sql-string.tainted-sql-string",
+    "short_verdict": "SQL injection vulnerability detected. Use parameterized queries to prevent SQL injection.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.0,
+      "impact_criticality": 1.0,
+      "short_verdict": "SQL injection vulnerability detected. Use parameterized queries to prevent SQL injection."
+    }
+  },
+  {
+    "priority_score_percent": 100.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 86,
+    "rule_id": "python.lang.security.audit.formatted-sql-query.formatted-sql-query",
+    "short_verdict": "SQL-инъекция возможна, так как используется непараметризованный запрос с пользовательским вводом.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.0,
+      "impact_criticality": 1.0,
+      "short_verdict": "SQL-инъекция возможна, так как используется непараметризованный запрос с пользовательским вводом."
+    }
+  },
+  {
+    "priority_score_percent": 100.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 86,
+    "rule_id": "python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query",
+    "short_verdict": "SQL Injection уязвимость: прямое использование пользовательского ввода в SQL-запросе без подготовленных выражений.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.0,
+      "impact_criticality": 1.0,
+      "short_verdict": "SQL Injection уязвимость: прямое использование пользовательского ввода в SQL-запросе без подготовленных выражений."
+    }
+  },
+  {
+    "priority_score_percent": 100.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 86,
+    "rule_id": "python.django.security.injection.tainted-sql-string.tainted-sql-string",
+    "short_verdict": "SQL injection vulnerability due to direct user input in SQL query. Use parameterized queries.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.0,
+      "impact_criticality": 1.0,
+      "short_verdict": "SQL injection vulnerability due to direct user input in SQL query. Use parameterized queries."
+    }
+  },
+  {
+    "priority_score_percent": 100.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 86,
+    "rule_id": "python.flask.security.injection.tainted-sql-string.tainted-sql-string",
+    "short_verdict": "SQL injection vulnerability due to direct user input in SQL query. Use parameterized queries or ORM.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.0,
+      "impact_criticality": 1.0,
+      "short_verdict": "SQL injection vulnerability due to direct user input in SQL query. Use parameterized queries or ORM."
+    }
+  },
+  {
+    "priority_score_percent": 100.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 92,
+    "rule_id": "python.flask.security.injection.subprocess-injection.subprocess-injection",
+    "short_verdict": "Функция принимает пользовательский ввод без проверки и передает его в `subprocess`, что может привести к командной инъекции.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.0,
+      "impact_criticality": 1.0,
+      "short_verdict": "Функция принимает пользовательский ввод без проверки и передает его в `subprocess`, что может привести к командной инъекции."
+    }
+  },
+  {
+    "priority_score_percent": 100.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 92,
+    "rule_id": "python.lang.security.dangerous-subprocess-use.dangerous-subprocess-use",
+    "short_verdict": "Функция принимает пользовательский ввод без проверки и передает его в команду ping, что может привести к инъекции команд.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.0,
+      "impact_criticality": 1.0,
+      "short_verdict": "Функция принимает пользовательский ввод без проверки и передает его в команду ping, что может привести к инъекции команд."
+    }
+  },
+  {
+    "priority_score_percent": 100.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 92,
+    "rule_id": "python.lang.security.audit.subprocess-shell-true.subprocess-shell-true",
+    "short_verdict": "Функция использует небезопасный метод `subprocess.check_output` с `shell=True`, что делает ее уязвимой к инъекции команд. Важно заменить `shell=True` на `shell=False` и передать команду в виде списка для предотвращения инъекции.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.0,
+      "impact_criticality": 1.0,
+      "short_verdict": "Функция использует небезопасный метод `subprocess.check_output` с `shell=True`, что делает ее уязвимой к инъекции команд. Важно заменить `shell=True` на `shell=False` и передать команду в виде списка для предотвращения инъекции."
+    }
+  },
+  {
+    "priority_score_percent": 100.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 106,
+    "rule_id": "python.flask.security.insecure-deserialization.insecure-deserialization",
+    "short_verdict": "Функция принимает непроверенное пользовательское ввод и передает его в небезопасную функцию yaml.load, что может привести к коду выполнению.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.0,
+      "impact_criticality": 1.0,
+      "short_verdict": "Функция принимает непроверенное пользовательское ввод и передает его в небезопасную функцию yaml.load, что может привести к коду выполнению."
+    }
+  },
+  {
+    "priority_score_percent": 100.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 106,
+    "rule_id": "python.lang.security.deserialization.avoid-pyyaml-load.avoid-pyyaml-load",
+    "short_verdict": "Функция использует `yaml.load` с `yaml.Loader`, что крайне опасно. Нужно заменить на `yaml.safe_load`.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.0,
+      "impact_criticality": 1.0,
+      "short_verdict": "Функция использует `yaml.load` с `yaml.Loader`, что крайне опасно. Нужно заменить на `yaml.safe_load`."
+    }
+  },
+  {
+    "priority_score_percent": 100.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 112,
+    "rule_id": "python.flask.security.insecure-deserialization.insecure-deserialization",
+    "short_verdict": "Функция использует pickle для десериализации данных из HTTP-запроса, что крайне опасно. Никакой защиты от ввода пользователя.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.0,
+      "impact_criticality": 1.0,
+      "short_verdict": "Функция использует pickle для десериализации данных из HTTP-запроса, что крайне опасно. Никакой защиты от ввода пользователя."
+    }
+  },
+  {
+    "priority_score_percent": 100.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 112,
+    "rule_id": "python.lang.security.deserialization.pickle.avoid-pickle",
+    "short_verdict": "Функция использует `pickle` для десериализации данных из HTTP-запроса, что крайне опасно. Никаких мер по защите от кодовой инъекции не предпринято.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.0,
+      "impact_criticality": 1.0,
+      "short_verdict": "Функция использует `pickle` для десериализации данных из HTTP-запроса, что крайне опасно. Никаких мер по защите от кодовой инъекции не предпринято."
+    }
+  },
+  {
+    "priority_score_percent": 100.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 117,
+    "rule_id": "python.django.security.injection.ssrf.ssrf-injection-requests.ssrf-injection-requests",
+    "short_verdict": "Функция принимает URL из HTTP-запроса и передает его в новый серверный запрос без валидации, что может привести к SSRF.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.0,
+      "impact_criticality": 1.0,
+      "short_verdict": "Функция принимает URL из HTTP-запроса и передает его в новый серверный запрос без валидации, что может привести к SSRF."
+    }
+  },
+  {
+    "priority_score_percent": 100.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 125,
+    "rule_id": "python.lang.security.audit.md5-used-as-password.md5-used-as-password",
+    "short_verdict": "MD5 используется для хеширования паролей, что крайне небезопасно. Используйте `hashlib.scrypt` для улучшения безопасности.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.0,
+      "impact_criticality": 1.0,
+      "short_verdict": "MD5 используется для хеширования паролей, что крайне небезопасно. Используйте `hashlib.scrypt` для улучшения безопасности."
+    }
+  },
+  {
+    "priority_score_percent": 100.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 126,
+    "rule_id": "python.flask.security.dangerous-template-string.dangerous-template-string",
+    "short_verdict": "Форматирование строки с использованием пользовательского ввода без защиты от инъекций шаблонов и XSS.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.0,
+      "impact_criticality": 1.0,
+      "short_verdict": "Форматирование строки с использованием пользовательского ввода без защиты от инъекций шаблонов и XSS."
+    }
+  },
+  {
+    "priority_score_percent": 100.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 126,
+    "rule_id": "python.django.security.injection.raw-html-format.raw-html-format",
+    "short_verdict": "Ваш код подвержен XSS-атакам, так как использует прямое ввод пользователя в HTML-строку без защиты.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.0,
+      "impact_criticality": 1.0,
+      "short_verdict": "Ваш код подвержен XSS-атакам, так как использует прямое ввод пользователя в HTML-строку без защиты."
+    }
+  },
+  {
+    "priority_score_percent": 100.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 126,
+    "rule_id": "python.flask.security.injection.raw-html-concat.raw-html-format",
+    "short_verdict": "Формирование HTML-строки вручную из пользовательского ввода без экранирования может привести к XSS-атаке.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.0,
+      "impact_criticality": 1.0,
+      "short_verdict": "Формирование HTML-строки вручную из пользовательского ввода без экранирования может привести к XSS-атаке."
+    }
+  },
+  {
+    "priority_score_percent": 100.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 127,
+    "rule_id": "python.flask.security.audit.render-template-string.render-template-string",
+    "short_verdict": "Функция использует прямой ввод пользователя в шаблон без защиты от инъекций.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.0,
+      "impact_criticality": 1.0,
+      "short_verdict": "Функция использует прямой ввод пользователя в шаблон без защиты от инъекций."
+    }
+  },
+  {
+    "priority_score_percent": 97.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 70,
+    "rule_id": "python.flask.security.audit.directly-returned-format-string.directly-returned-format-string",
+    "short_verdict": "Функция непосредственно возвращает строку, содержащую пользовательский ввод без экранирования, что может привести к XSS.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.0,
+      "impact_criticality": 0.8,
+      "short_verdict": "Функция непосредственно возвращает строку, содержащую пользовательский ввод без экранирования, что может привести к XSS."
+    }
+  },
+  {
+    "priority_score_percent": 97.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 118,
+    "rule_id": "python.flask.security.injection.ssrf-requests.ssrf-requests",
+    "short_verdict": "Функция принимает URL из HTTP-запроса и передает его в новый серверный запрос без валидации. Это может привести к SSRF. Надо добавить валидацию URL на разрешенные схемы и хосты.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.0,
+      "impact_criticality": 0.8,
+      "short_verdict": "Функция принимает URL из HTTP-запроса и передает его в новый серверный запрос без валидации. Это может привести к SSRF. Надо добавить валидацию URL на разрешенные схемы и хосты."
+    }
+  },
+  {
+    "priority_score_percent": 77.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 51,
+    "rule_id": "python.django.security.injection.raw-html-format.raw-html-format",
+    "short_verdict": "Функция использует прямой ввод пользователя для создания HTML-строки, что может привести к XSS-атаке. Надо использовать шаблонизатор для безопасного рендеринга HTML.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.5,
+      "impact_criticality": 0.8,
+      "short_verdict": "Функция использует прямой ввод пользователя для создания HTML-строки, что может привести к XSS-атаке. Надо использовать шаблонизатор для безопасного рендеринга HTML."
+    }
+  },
+  {
+    "priority_score_percent": 77.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 51,
+    "rule_id": "python.flask.security.injection.raw-html-concat.raw-html-format",
+    "short_verdict": "Функция использует прямой ввод пользователя для создания HTML, что может привести к XSS. Надо использовать шаблонизатор для безопасного рендеринга HTML.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.5,
+      "impact_criticality": 0.8,
+      "short_verdict": "Функция использует прямой ввод пользователя для создания HTML, что может привести к XSS. Надо использовать шаблонизатор для безопасного рендеринга HTML."
+    }
+  },
+  {
+    "priority_score_percent": 77.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 53,
+    "rule_id": "python.django.security.injection.raw-html-format.raw-html-format",
+    "short_verdict": "Ввод пользователя не очищен перед вставкой в HTML, что может привести к XSS-атаке.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.5,
+      "impact_criticality": 0.8,
+      "short_verdict": "Ввод пользователя не очищен перед вставкой в HTML, что может привести к XSS-атаке."
+    }
+  },
+  {
+    "priority_score_percent": 77.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 53,
+    "rule_id": "python.flask.security.injection.raw-html-concat.raw-html-format",
+    "short_verdict": "Функция использует прямой ввод пользователя в HTML без проверки, что может привести к XSS.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.5,
+      "impact_criticality": 0.8,
+      "short_verdict": "Функция использует прямой ввод пользователя в HTML без проверки, что может привести к XSS."
+    }
+  },
+  {
+    "priority_score_percent": 77.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 61,
+    "rule_id": "python.django.security.injection.raw-html-format.raw-html-format",
+    "short_verdict": "Формирование HTML-строки вручную из пользовательского ввода без использования шаблонов может привести к XSS-уязвимости.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.5,
+      "impact_criticality": 0.8,
+      "short_verdict": "Формирование HTML-строки вручную из пользовательского ввода без использования шаблонов может привести к XSS-уязвимости."
+    }
+  },
+  {
+    "priority_score_percent": 77.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 61,
+    "rule_id": "python.flask.security.injection.raw-html-concat.raw-html-format",
+    "short_verdict": "Формирование HTML-строки вручную из пользовательского ввода без использования шаблонов может привести к XSS-уязвимости.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.5,
+      "impact_criticality": 0.8,
+      "short_verdict": "Формирование HTML-строки вручную из пользовательского ввода без использования шаблонов может привести к XSS-уязвимости."
+    }
+  },
+  {
+    "priority_score_percent": 77.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 63,
+    "rule_id": "python.django.security.injection.raw-html-format.raw-html-format",
+    "short_verdict": "Формирование HTML-строки вручную из пользовательского ввода без использования шаблонов может привести к XSS-уязвимости.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.5,
+      "impact_criticality": 0.8,
+      "short_verdict": "Формирование HTML-строки вручную из пользовательского ввода без использования шаблонов может привести к XSS-уязвимости."
+    }
+  },
+  {
+    "priority_score_percent": 77.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 63,
+    "rule_id": "python.flask.security.injection.raw-html-concat.raw-html-format",
+    "short_verdict": "Функция использует прямой ввод пользователя для создания HTML-строки, что может привести к XSS-атаке. Надо использовать шаблонизатор для безопасного рендеринга HTML.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.5,
+      "impact_criticality": 0.8,
+      "short_verdict": "Функция использует прямой ввод пользователя для создания HTML-строки, что может привести к XSS-атаке. Надо использовать шаблонизатор для безопасного рендеринга HTML."
+    }
+  }
+]

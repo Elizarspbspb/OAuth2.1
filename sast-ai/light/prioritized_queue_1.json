@@ -1,0 +1,184 @@
+[
+  {
+    "priority_score_percent": 100.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 117,
+    "rule_id": "home.user.workspace.semgrep-rules.python.flask.security.injection.tainted-sql-string",
+    "short_verdict": "Прямое использование пользовательского ввода в SQL-запросе без параметризации или ORM.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.0,
+      "impact_criticality": 1.0,
+      "short_verdict": "Прямое использование пользовательского ввода в SQL-запросе без параметризации или ORM."
+    }
+  },
+  {
+    "priority_score_percent": 100.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 142,
+    "rule_id": "home.user.workspace.semgrep-rules.python.flask.security.injection.subprocess-injection",
+    "short_verdict": "Функция принимает пользовательский ввод без проверки и передает его в небезопасный вызов subprocess с использованием shell=True. Это может привести к командной инъекции.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.0,
+      "impact_criticality": 1.0,
+      "short_verdict": "Функция принимает пользовательский ввод без проверки и передает его в небезопасный вызов subprocess с использованием shell=True. Это может привести к командной инъекции."
+    }
+  },
+  {
+    "priority_score_percent": 100.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 166,
+    "rule_id": "home.user.workspace.semgrep-rules.python.flask.security.insecure-deserialization",
+    "short_verdict": "Функция использует небезопасную библиотеку для десериализации YAML, что может привести к выполнению произвольного кода (RCE). Прямой ввод пользователя из HTTP-запроса достигает функции без защиты.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.0,
+      "impact_criticality": 1.0,
+      "short_verdict": "Функция использует небезопасную библиотеку для десериализации YAML, что может привести к выполнению произвольного кода (RCE). Прямой ввод пользователя из HTTP-запроса достигает функции без защиты."
+    }
+  },
+  {
+    "priority_score_percent": 100.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 174,
+    "rule_id": "home.user.workspace.semgrep-rules.python.flask.security.insecure-deserialization",
+    "short_verdict": "Функция принимает непроверенные данные пользователя через HTTP-запрос и десerialизует их с использованием уязвимой библиотеки pickle, что может привести к мгновенному RCE.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.0,
+      "impact_criticality": 1.0,
+      "short_verdict": "Функция принимает непроверенные данные пользователя через HTTP-запрос и десerialизует их с использованием уязвимой библиотеки pickle, что может привести к мгновенному RCE."
+    }
+  },
+  {
+    "priority_score_percent": 100.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 185,
+    "rule_id": "home.user.workspace.semgrep-rules.python.flask.security.injection.ssrf-requests",
+    "short_verdict": "Функция принимает URL из HTTP-запроса без проверки и передает его в новый серверный запрос, что может привести к SSRF. Надо добавить валидацию URL на белый список разрешенных доменов.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.0,
+      "impact_criticality": 1.0,
+      "short_verdict": "Функция принимает URL из HTTP-запроса без проверки и передает его в новый серверный запрос, что может привести к SSRF. Надо добавить валидацию URL на белый список разрешенных доменов."
+    }
+  },
+  {
+    "priority_score_percent": 100.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 200,
+    "rule_id": "home.user.workspace.semgrep-rules.python.flask.security.dangerous-template-string",
+    "short_verdict": "Функция использует пользовательский ввод без защиты в шаблоне, что может привести к XSS-атаке.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.0,
+      "impact_criticality": 1.0,
+      "short_verdict": "Функция использует пользовательский ввод без защиты в шаблоне, что может привести к XSS-атаке."
+    }
+  },
+  {
+    "priority_score_percent": 100.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 201,
+    "rule_id": "home.user.workspace.semgrep-rules.python.flask.security.audit.render-template-string",
+    "short_verdict": "Функция использует пользовательский ввод без защиты в шаблоне, что может привести к инъекции шаблонов и XSS-атакам.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.0,
+      "impact_criticality": 1.0,
+      "short_verdict": "Функция использует пользовательский ввод без защиты в шаблоне, что может привести к инъекции шаблонов и XSS-атакам."
+    }
+  },
+  {
+    "priority_score_percent": 97.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 107,
+    "rule_id": "home.user.workspace.semgrep-rules.python.flask.security.audit.directly-returned-format-string",
+    "short_verdict": "Функция непосредственно возвращает строку, содержащую пользовательский ввод без экранирования, что может привести к XSS-атаке.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.0,
+      "impact_criticality": 0.8,
+      "short_verdict": "Функция непосредственно возвращает строку, содержащую пользовательский ввод без экранирования, что может привести к XSS-атаке."
+    }
+  },
+  {
+    "priority_score_percent": 77.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 74,
+    "rule_id": "home.user.workspace.semgrep-rules.python.flask.security.injection.raw-html-format",
+    "short_verdict": "Функция xss_branch_bypass не применяет strong_xss_filter к username в ветке else, что может привести к XSS.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.5,
+      "impact_criticality": 0.8,
+      "short_verdict": "Функция xss_branch_bypass не применяет strong_xss_filter к username в ветке else, что может привести к XSS."
+    }
+  },
+  {
+    "priority_score_percent": 77.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 77,
+    "rule_id": "home.user.workspace.semgrep-rules.python.flask.security.injection.raw-html-format",
+    "short_verdict": "Функция xss_branch_bypass не очищает ввод пользователя в ветке else, что может привести к XSS-атаке.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.5,
+      "impact_criticality": 0.8,
+      "short_verdict": "Функция xss_branch_bypass не очищает ввод пользователя в ветке else, что может привести к XSS-атаке."
+    }
+  },
+  {
+    "priority_score_percent": 77.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 92,
+    "rule_id": "home.user.workspace.semgrep-rules.python.flask.security.injection.raw-html-format",
+    "short_verdict": "Формирование HTML-строки вручную из пользовательского ввода без использования шаблонов может привести к XSS-уязвимости.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.5,
+      "impact_criticality": 0.8,
+      "short_verdict": "Формирование HTML-строки вручную из пользовательского ввода без использования шаблонов может привести к XSS-уязвимости."
+    }
+  },
+  {
+    "priority_score_percent": 77.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 94,
+    "rule_id": "home.user.workspace.semgrep-rules.python.flask.security.injection.raw-html-format",
+    "short_verdict": "Функция использует пользовательский ввод без дополнительной обработки в обоих ветвях if/else, что может привести к XSS.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.5,
+      "impact_criticality": 0.8,
+      "short_verdict": "Функция использует пользовательский ввод без дополнительной обработки в обоих ветвях if/else, что может привести к XSS."
+    }
+  },
+  {
+    "priority_score_percent": 77.0,
+    "tier": "P1: КРИТИЧНО (Разбирать первым — высокая вероятность TP)",
+    "file": "../vuln_app/vuln_app.py",
+    "line": 131,
+    "rule_id": "home.user.workspace.semgrep-rules.python.flask.security.injection.tainted-sql-string",
+    "short_verdict": "SQL-инъекция возможна из-за непараметрированного использования пользовательского ввода. Используйте параметризованные запросы.",
+    "factors": {
+      "user_input_reachability": 1.0,
+      "protection_strength": 0.5,
+      "impact_criticality": 0.8,
+      "short_verdict": "SQL-инъекция возможна из-за непараметрированного использования пользовательского ввода. Используйте параметризованные запросы."
+    }
+  }
+]
