@@ -17,17 +17,12 @@ ENV_JWT_SECRET = os.getenv("JWT_SECRET", "")
 ALLOWED_HOSTS = {"api.internal.bank", "auth.internal.bank"}
 
 def weak_xss_filter(data: str) -> str:
-    """Слабая защита: удаляет только тег <script>, обходится через <img onerror=...>."""
     return data.replace("<script>", "").replace("</script>", "")
 
-
 def strong_xss_filter(data: str) -> str:
-    """Надежная защита: полное HTML-экранирование."""
     return html.escape(data, quote=True)
 
-
 def strict_alphanumeric(val: str) -> str:
-    """Надежная защита: оставляет только буквы и цифры."""
     return re.sub(r"[^a-zA-Z0-9]", "", val)
 
 @app.route("/api/token_vuln")

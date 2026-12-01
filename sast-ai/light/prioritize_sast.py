@@ -7,13 +7,13 @@ from jedi_slicer import get_jedi_context_slice
 # НАСТРОЙКИ
 # =====================================================================
 #SEMGREP_REPORT_PATH = "semgrep_report.json"
-#PROJECT_ROOT_DIR = "../auth_server"
-#SEMGREP_REPORT_PATH = "semgrep-auto-vuln-app.json"
-SEMGREP_REPORT_PATH = "semgrep_report.json"
-PROJECT_ROOT_DIR = "../vuln_app"
+SEMGREP_REPORT_PATH = "../../artifacts/semgrep-auto-as.json"
+#PROJECT_ROOT_DIR = "../vuln_app"
+#PROJECT_ROOT_DIR = "../../auth_server"
+PROJECT_ROOT_DIR = "../../"
 OLLAMA_MODEL_NAME = "qwen2.5-coder:7b"
 OLLAMA_URL = "http://localhost:11434/api/generate"
-OUTPUT_QUEUE_PATH = "prioritized_queue.json"
+OUTPUT_QUEUE_PATH = "prioritized_queue_auth_server.json"
 # =====================================================================
 
 
@@ -53,7 +53,7 @@ def evaluate_alert_factors(jedi_context: str, sink_line: int, rule_message: str)
                 "stream": False,
                 "options": {"temperature": 0.0, "num_ctx": 4096, "seed": 42}
             },
-            timeout=300
+            timeout=3600
         )
         response.raise_for_status()
         return json.loads(response.json()["response"])
@@ -97,6 +97,7 @@ def build_prioritized_queue():
 
         print(f"[{idx + 1}/{len(results)}] Анализирую {os.path.basename(full_path)}:{sink_line}...")
         jedi_slice = get_jedi_context_slice(PROJECT_ROOT_DIR, full_path, sink_line)
+        print("jedi_slice = ", jedi_slice)
         factors = evaluate_alert_factors(jedi_slice, sink_line, message)
         score = calculate_priority_score(factors)
 
@@ -113,6 +114,7 @@ def build_prioritized_queue():
             "tier": tier,
             "file": full_path,
             "line": sink_line,
+            "jedi_slice = ": jedi_slice,
             "rule_id": rule_id,
             "short_verdict": factors.get("short_verdict"),
             "factors": factors

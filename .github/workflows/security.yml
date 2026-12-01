@@ -207,6 +207,7 @@ jobs:
             semgrep-auto-ca.json
             semgrep-auto-rs.json
             semgrep-auto-spa.json
+            
       - name: Check for Critical vulnerabilities
         if: always() && matrix.sast == 'semgrep-auto'
         run: |
