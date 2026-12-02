@@ -1,4 +1,42 @@
 services:
+  # Контейнер хранилища секретов 
+  vault:
+    image: hashicorp/vault:latest
+    ports:
+      - "8200:8200"
+    environment:
+      VAULT_DEV_ROOT_TOKEN_ID: "root-dev-token"   # Рут пароль для входа администратора
+      VAULT_DEV_LISTEN_ADDRESS: "0.0.0.0:8200"    # Разрешение принимать запросы с разных контейнеров
+    volumes:
+      - vault_data:/vault/file    # Постоянный диск для хранения при перезапуске
+    cap_add:
+      - IPC_LOCK    # Запрет сброса данных из опер. памяти на диск. 
+    healthcheck:    # Проверка работы контейнера
+      #test: ["CMD", "wget", "-q", "--spider", "http://127.0.0"]
+      #test: ["CMD", "vault", "status"]
+      test: ["CMD", "nc", "-z", "127.0.0.1", "8200"]
+      interval: 2s
+      timeout: 2s
+      retries: 10
+
+  # Контейнер одноразовой настройки (создание секрета)
+  vault-init:
+    image: hashicorp/vault:latest
+    user: root
+    depends_on:
+      vault:
+        condition: service_healthy    # Ожидание запуска контейнера vault
+    environment:
+      VAULT_ADDR: "http://vault:8200" # адрес в локальной сети Docker
+      VAULT_TOKEN: "root-dev-token"   # Даем права админа для записи секретов
+    volumes:
+      - ./client_app/init_vault.sh:/init_vault.sh    # Прокидываем скрипт настройки внутри контейнера 
+      - ./client_app/app_policy.hcl:/vault/config/app_policy.hcl  # Прокидываем файл с правилами доступа
+      - app_token_vol:/app_token_vol      # Общая директория в памяти, где будет токен
+    command: sh /init_vault.sh
+    #command: sh -c "chown -R appuser:appuser /app_token_vol && /init_vault.sh"       
+
+
   # КОНТЕЙНЕР 1: База данных PostgreSQL
   auth_db:
     image: postgres:16-alpine
@@ -30,6 +68,9 @@ services:
     depends_on:
       auth_db:
         condition: service_healthy
+    secrets:
+      - jwt_secret
+      - jwt_algor
 
   # КОНТЕЙНЕР 3: Сервер ресурсов (Банк API)
   resource_server:
@@ -57,9 +98,20 @@ services:
     environment:
       AUTH_PUBLIC_URL: http://localhost:8000
       AUTH_INTERNAL_URL: http://auth_server:8000
+      VAULT_ADDR: "http://vault:8200" # Адрес сейфа
     depends_on:
-      - auth_server
-      - resource_server
+      vault-init:
+        condition: service_completed_successfully
+      auth_server:
+        condition: service_started
+      resource_server:
+        condition: service_started
+      #- vault-init
+      #- auth_server
+      #- resource_server
+    volumes:
+      # Ограниченный токен для входа в Vault для client_app
+      - app_token_vol:/run/vault:ro
       
   # КОНТЕЙНЕР 5: Клиентское SPA
   spa_client_app:
@@ -74,4 +126,12 @@ services:
       - resource_server
 
 volumes:
+  vault_data:
   auth_pg_data:
+  app_token_vol:
+
+secrets:
+  jwt_secret:
+    file: ./safe_secrets/docker_secrets/.jwt_secret.txt
+  jwt_algor:
+    file: ./safe_secrets/docker_secrets/.jwt_algor.txt

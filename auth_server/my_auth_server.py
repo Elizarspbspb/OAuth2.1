@@ -9,6 +9,8 @@ from typing import Optional
 from fastapi import FastAPI, HTTPException, Form, Query, Request
 from fastapi.responses import RedirectResponse, HTMLResponse
 from fastapi.templating import Jinja2Templates
+from pathlib import Path
+
 import jwt
 
 app = FastAPI(title="Vulnerable OAuth 2.1 Auth Server")
@@ -17,8 +19,25 @@ app = FastAPI(title="Vulnerable OAuth 2.1 Auth Server")
 templates = Jinja2Templates(directory="templates")
 
 # Секретный ключ для подписи JWT (в реальности хранится в переменных окружения)
-JWT_SECRET = "super_secret_educational_key"
-JWT_ALGORITHM = "HS256"
+#JWT_SECRET = "super_secret_key"
+#JWT_ALGORITHM = "HS256"
+def get_jwt_secret() -> str:
+    secret_path = Path("/run/secrets/jwt_secret")
+    if not secret_path.exists():
+        raise RuntimeError("Критическая ошибка: секрет JWT не найден!")
+    return secret_path.read_text().strip()
+
+def get_jwt_algor() -> str:
+    algor_path = Path("/run/secrets/jwt_algor")
+    if not algor_path.exists():
+        raise RuntimeError("Критическая ошибка: алгоритм подписи JWT не найден!")
+    return algor_path.read_text().strip()
+
+JWT_SECRET = get_jwt_secret()
+print(f"Секрет успешно загружен в память. Длина: {len(JWT_SECRET)} символов.")
+
+JWT_ALGORITHM = get_jwt_algor()
+print(f"Алгоритм успешно загружен в память.")
 
 # Имитация базы данных (для простоты старта храним в памяти)
 CLIENTS_DB = {

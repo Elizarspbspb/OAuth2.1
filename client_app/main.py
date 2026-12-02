@@ -4,10 +4,22 @@ import hashlib
 import base64
 from urllib.parse import urlencode
 import httpx
+import json
+import jwt
+import datetime
 from fastapi import FastAPI, Request, HTTPException, Response
 from fastapi.responses import RedirectResponse
+from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+
+# Токены от VAULT для подписи jwt токена
+from pathlib import Path
+import requests
+VAULT_URL = os.environ["VAULT_ADDR"]
+# Читаем ограниченный токен из памяти
+VAULT_TOKEN = Path("/run/vault/token").read_text().strip()
+HEADERS = {"X-Vault-Token": VAULT_TOKEN}
 
 app = FastAPI(title="Bank Client App")
 # Подключаем папку static, где будут лежать JS-скрипты и CSS
@@ -28,6 +40,15 @@ OAUTH_FLOWS = {}
 # Хранилище сессий авторизованных пользователей (в реальном проекте — Redis)
 USER_SESSIONS = {}
 
+# Загружаем секреты в оперативную память при старте приложения
+def get_jwt_config() -> dict:
+    resp = requests.get(f"{VAULT_URL}/v1/secret/data/myapp", headers=HEADERS)
+    resp.raise_for_status()
+    return resp.json()["data"]["data"]
+vault_secrets = get_jwt_config()
+JWT_SECRET = vault_secrets["JWT_SECRET"]
+JWT_ALGORITHM = vault_secrets["JWT_ALGORITHM"]
+print(f"[APP] Секреты из Vault загружены! Используем алгоритм: {JWT_ALGORITHM}")
 
 def generate_pkce():
     print("!!!!!!!! GENERATE_PKCE")
@@ -65,7 +86,43 @@ def home(request: Request):
     return templates.TemplateResponse(
         request=request,
         name="index.html",
-        context={"is_authenticated": is_authenticated}
+        #context={"is_authenticated": is_authenticated}
+        context={"my_enter": is_authenticated}
+    )
+
+# --- РОУТ АВТОРИЗАЦИИ ---
+@app.get("/my_login", response_class=HTMLResponse)
+def start(request: Request, username: str | None = None, password: str | None = None):
+    print("!!!!!!!! START_LOGIN")
+    # Если логин и пароль еще не введены — показываем форму
+    if not username or not password:
+        return templates.TemplateResponse(
+            request = request,
+            name = "index.html", 
+            context = {"request": request, "my_enter": True}
+        )
+    # Читаем базу пользователей из JSON
+    users = json.loads(Path("/app/users.json").read_text(encoding="utf-8"))
+    print("USERS _ ", users)
+    # Проверяем логин и пароль
+    if username in users and users[username] == password:
+        payload = {
+            "sub": username,
+            "exp": datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=1)
+        }
+        # Генерируем JWT с помощью секрета и алгоритма из Vault
+        token = jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+        print("token -- - ", token)
+        return templates.TemplateResponse(
+            request = request,
+            name = "index.html", 
+            context = {"request": request, "my_enter": False, "token": token}
+        )
+    # Если пароль неверный — снова показываем форму и ошибку
+    return templates.TemplateResponse(
+        request = request,
+        name = "index.html",
+        context = {"request": request, "my_enter": True, "error": "Неверный логин или пароль!"}
     )
 
 @app.get("/login")
@@ -201,7 +258,6 @@ async def get_account_data(request: Request):
         raise HTTPException(status_code=res.status_code, detail="Ошибка сервера ресурсов")
 
     return res.json()
-
 
 @app.post("/logout")
 def logout(request: Request):

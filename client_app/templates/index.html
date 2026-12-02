@@ -7,6 +7,21 @@
 <body>
     <h1>Личный кабинет клиента</h1>
 
+    <!-- {% if my_enter %}
+        <h2>Авторизация</h2>
+        <form action="/my_login" method="get">
+            <input type="text" name="username" placeholder="Логин (например, admin)" required>
+            <input type="password" name="password" placeholder="Пароль (например, superpass)" required>
+            <button type="submit">Войти и получить JWT</button>
+        </form>
+    {% endif %} -->
+    {% if token %}
+        <h3>Успешный вход!</h3>
+        <p>Ваш JWT токен (подписан секретом из Vault):</p>
+        <div class="token">{{ token }}</div>
+        <p><a href="/my_login">← Вернуться ко входу</a></p>
+    {% endif %}
+
     {% if error %}
         <p style="color: red;">{{ error }}</p>
     {% endif %}
@@ -20,7 +35,13 @@
             <button type="submit">Выйти</button>
         </form>
     {% else %}
-        <a href="/login"><button>Войти через Банк (OAuth 2.1)</button></a>
+        <h2>Авторизация</h2>
+        <form action="/my_login" method="get">
+            <input type="text" name="username" placeholder="Логин (например, admin)" required>
+            <input type="password" name="password" placeholder="Пароль (например, superpass)" required>
+            <p><button type="submit">Войти и получить JWT</button></p>
+        </form>
+        <p><a href="/login"><button>Войти через Банк (OAuth 2.1)</button></a></p>
     {% endif %}
 
     <!-- Подключаем внешний JS-скрипт, можно указать версию, чтобы гарантированно скачать в Браузер Burp -->
