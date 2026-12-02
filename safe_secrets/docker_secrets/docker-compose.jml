@@ -1,0 +1,12 @@
+services:
+  app:
+    image: python:3.11-slim
+    command: python /app/app.py
+    volumes:
+      - ./app.py:/app/app.py
+    secrets:
+      - jwt_secret
+
+secrets:
+  jwt_secret:
+    file: ./jwt_secret.txt

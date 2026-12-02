@@ -1,0 +1,37 @@
+services:
+  # Шаг 1: Одноразовый контейнер-генератор ключей
+  key-generator:
+    image: alpine:latest
+    volumes:
+      - ./generate_keys.sh:/generate_keys.sh
+      - private_key_vol:/private
+      - public_key_vol:/public
+    # Устанавливаем openssl и запускаем скрипт
+    command: sh -c "apk add --no-cache openssl && sh /generate_keys.sh"
+
+  # Шаг 2: Сервис авторизации (видит ТОЛЬКО приватный ключ)
+  auth-service:
+    image: python:3.11-slim
+    depends_on:
+      key-generator:
+        condition: service_completed_successfully
+    volumes:
+      - ./auth_server_example.py:/app/auth_server_example.py
+      - private_key_vol:/keys:ro  # :ro означает "только для чтения"
+    command: sh -c "pip install -q pyjwt cryptography && python /app/auth_server_example.py"
+
+  # Шаг 3: Сервис ресурсов (видит ТОЛЬКО публичный ключ)
+  resource-service:
+    image: python:3.11-slim
+    depends_on:
+      key-generator:
+        condition: service_completed_successfully
+    volumes:
+      - ./resource_server_example.py:/app/resource_server_example.py
+      - public_key_vol:/keys:ro
+    command: sh -c "pip install -q pyjwt cryptography && python /app/resource_server_example.py"
+
+# Изолированные хранилища в памяти/диске Docker
+volumes:
+  private_key_vol:
+  public_key_vol:
