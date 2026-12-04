@@ -42,10 +42,12 @@ services:
     image: postgres:16-alpine
     container_name: auth_db
     environment:
+      #POSTGRES_USER: bank_admin
+      #POSTGRES_PASSWORD: secret_pass
       POSTGRES_USER: bank_admin
       POSTGRES_PASSWORD: secret_pass
       POSTGRES_DB: auth_db
-    ports:
+    ports:  # откроет доступ из внешней сети по порту
       - "5432:5432"
     volumes:
       - auth_pg_data:/var/lib/postgresql/data
@@ -61,7 +63,7 @@ services:
       context: ./auth_server
       network: host
     container_name: auth_server
-    ports:
+    ports:  # откроет доступ из внешней сети по порту
       - "8000:8000"
     environment:
       DATABASE_URL: postgresql+psycopg://bank_admin:secret_pass@auth_db:5432/auth_db
