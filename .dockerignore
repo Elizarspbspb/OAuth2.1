@@ -1,0 +1,20 @@
+# Секреты и Git
+.git
+.gitignore
+.env
+.env.*
+
+# Файлы, нужные только для сборки и БД (приложению они внутри не нужны)
+Dockerfile
+.dockerignore
+docker-compose.yml
+init.sql.sh
+init.sql
+
+# Python мусор и локальное окружение
+pycache
+*.pyc
+*.pyo
+venv
+.venv
+.pytest_cache
