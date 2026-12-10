@@ -175,10 +175,11 @@ jobs:
         #run: semgrep scan --config .semgrep-rules --json --output semgrep-auto-as.json auth_server/
         #run: semgrep scan --config .semgrep-rules --severity ERROR --severity CRITICAL --error --json --output semgrep-auto-as.json auth_server/   # Ошибка, есть error, warning, info
         #run: semgrep scan --config .semgrep-rules --severity ERROR --error --json --output semgrep-auto-as.json auth_server/
-        run: semgrep scan \
-          --config p/python \
-          --config p/dockerfile \
-          --config p/security-audit \
+        run: > 
+          semgrep scan
+          --config p/python
+          --config p/dockerfile
+          --config p/security-audit
           --severity ERROR --error --json --output semgrep-auto-as.json auth_server/
 
       - name: Run Semgrep All Files client_app
