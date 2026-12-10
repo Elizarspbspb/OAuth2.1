@@ -179,7 +179,7 @@ jobs:
           --config p/python \
           --config p/dockerfile \
           --config p/security-audit \
-          --config --severity ERROR --error --json --output semgrep-auto-as.json auth_server/
+          --severity ERROR --error --json --output semgrep-auto-as.json auth_server/
 
       - name: Run Semgrep All Files client_app
         id: semgrep_ca
