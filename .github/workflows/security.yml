@@ -188,9 +188,10 @@ jobs:
         continue-on-error: true
         #run: semgrep scan --config .semgrep-rules --json --output semgrep-auto-ca.json client_app/
         #run: semgrep scan --config .semgrep-rules --severity ERROR --severity WARNING --error --json --output semgrep-auto-ca.json client_app/
-        run: semgrep scan \
-          --config p/default \
-          --config p/secrets \
+        run: >
+          semgrep scan
+          --config p/default
+          --config p/secrets
           --severity ERROR --severity WARNING --error --json --output semgrep-auto-ca.json client_app
 
       - name: Run Semgrep All Files resource_server
@@ -199,9 +200,10 @@ jobs:
         continue-on-error: true
         #run: semgrep scan --config .semgrep-rules --json --output semgrep-auto-rs.json resource_server/
         #run: semgrep scan --config .semgrep-rules --severity ERROR --severity WARNING --error --json --output semgrep-auto-rs.json resource_server/
-        run: semgrep scan \
-          --config p/default \
-          --config p/secrets \
+        run: >
+          semgrep scan
+          --config p/default
+          --config p/secrets
           --severity ERROR --severity WARNING --error --json --output semgrep-auto-rs.json resource_server/
 
       - name: Run Semgrep All Files spa_client_app
@@ -210,9 +212,10 @@ jobs:
         continue-on-error: true
         #run: semgrep scan --config .semgrep-rules --json --output semgrep-auto-spa.json spa_client_app/
         #run: semgrep scan --config .semgrep-rules --severity ERROR --severity WARNING --error --json --output semgrep-auto-spa.json spa_client_app/
-        run: semgrep scan \
-          --config p/default \
-          --config p/secrets \
+        run: >
+          semgrep scan
+          --config p/default
+          --config p/secrets
           --severity ERROR --severity WARNING --error --json --output semgrep-auto-spa.json spa_client_app/
 
       - name: Upload Semgrep result
