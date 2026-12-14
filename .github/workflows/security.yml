@@ -63,6 +63,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Cache OWASP Dependency-Check Data
+        if: matrix.sca == 'owasp'
         uses: actions/cache@v4
         with:
           path: /usr/share/dependency-check/data
@@ -88,6 +89,14 @@ jobs:
           args: >
             --failOnCVSS 3
             --nvdApiKey ${{ secrets.NVD_API_KEY }}
+
+      - name: Upload OWASP result
+        # Добавить условие, иначе шаг выполнился бы для обоих задач и для owasp и для owasp 
+        if: matrix.sca == 'owasp'
+        uses: actions/upload-artifact@v4
+        with:
+          name: owasp-result
+          path: owasp.json
 
       - name: Trivy SCA
         if: matrix.sca == 'trivy'
