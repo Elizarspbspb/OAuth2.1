@@ -81,7 +81,8 @@ jobs:
           project: 'AI-SEC-PLATFORM'
           path: '.'
           # Выходной формат файла
-          format: 'SARIF,HTML'
+          #format: 'SARIF,HTML'
+          format: 'JSON,HTML'
           # --enableRetired - поиск устаревших библиотек JS
           # --failOnCVSS 3 - пайплайн упадет если CVSS >= 3.0
           # --enableHighRiskIndex - высокорискованные методы анализа
