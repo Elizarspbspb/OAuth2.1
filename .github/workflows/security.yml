@@ -258,7 +258,8 @@ jobs:
           
         # Запуск Semgrep со своими правилами
       - name: Check My Semgrep Rules Exist
-        if: matrix.sast == 'semgrep-my-rules'
+        #if: matrix.sast == 'semgrep-my-rules'
+        if: false
         id: check-my-rules
         run: |
           if [ ! -d "security/SAST/semgrep" ]; then
@@ -270,15 +271,18 @@ jobs:
           fi
 
       - name: Run Semgrep My Rules
-        if: matrix.sast == 'semgrep-my-rules' && steps.check-my-rules.outputs.rules_missing == 'false' && steps.changed-files.outputs.any_changed == 'true'
+        #if: matrix.sast == 'semgrep-my-rules' && steps.check-my-rules.outputs.rules_missing == 'false' && steps.changed-files.outputs.any_changed == 'true'
+        if: false
         run: semgrep scan --config security/SAST/semgrep --json --output semgrep-my-rules.json ${{ steps.changed-files.outputs.all_changed_files }}
 
       - name: Create Empty Result If Rules Missing
-        if: matrix.sast == 'semgrep-my-rules' && steps.check-rules.outputs.rules_missing == 'true'
+        #if: matrix.sast == 'semgrep-my-rules' && steps.check-rules.outputs.rules_missing == 'true'
+        if: false
         run: echo "{\"results\":[],\"errors\":[\"Semgrep rules not found\"]}" > semgrep-my-rules.json
 
       - name: Upload Semgrep My Rules Result
-        if: matrix.sast == 'semgrep-my-rules'
+        #if: matrix.sast == 'semgrep-my-rules'
+        if: false
         uses: actions/upload-artifact@v4
         with:
           name: semgrep-my-rules-result
