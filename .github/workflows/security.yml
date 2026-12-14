@@ -62,16 +62,37 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Cache OWASP Dependency-Check Data
+      #- name: Cache OWASP Dependency-Check Data
+      #  if: matrix.sca == 'owasp'
+      #  #uses: actions/cache@v4
+      #  uses: actions/cache@v4
+      #  with:
+      #    #path: /usr/share/dependency-check/data
+      #    path: .dc-data
+      #    key: owasp-dc-data-${{ github.run_id }}
+      #    restore-keys: |
+      #      owasp-dc-data-
+      #    #save-always: true
+      - name: Restore OWASP Dependency-Check Data
         if: matrix.sca == 'owasp'
-        uses: actions/cache@v4
+        id: dc-restore
+        uses: actions/cache/restore@v4
         with:
-          #path: /usr/share/dependency-check/data
           path: .dc-data
           key: owasp-dc-data-${{ github.run_id }}
           restore-keys: |
             owasp-dc-data-
-          save-always: true
+
+      - name: Update OWASP Dependency-Check Database
+        if: matrix.sca == 'owasp' && steps.dc-restore.outputs.cache-hit != 'true'
+        uses: dependency-check/Dependency-Check_Action@main
+        with:
+          project: 'AI-SEC-PLATFORM'
+          path: '.'
+          args: >
+            --data .dc-data
+            --updateonly
+            --nvdApiKey ${{ secrets.NVD_API_KEY }}
 
       - name: Run OWASP Dependency-Check
         if: matrix.sca == 'owasp'
@@ -80,7 +101,7 @@ jobs:
         uses: dependency-check/Dependency-Check_Action@main
         id: DependencyCheck
         with:
-          project: 'AI-SEC-PLATFORM'
+          project: 'OAuth2.1'
           path: '.'
           # Выходной формат файла
           #format: 'SARIF,HTML'
@@ -95,9 +116,16 @@ jobs:
             --failOnCVSS 3
             --nvdApiKey ${{ secrets.NVD_API_KEY }}
 
+      - name: Save OWASP Dependency-Check Data
+        if: matrix.sca == 'owasp' && always()
+        uses: actions/cache/save@v4
+        with:
+          path: .dc-data
+          key: owasp-dc-data-${{ github.run_id }}
+
       - name: Upload OWASP result
         # Добавить условие, иначе шаг выполнился бы для обоих задач и для owasp и для owasp 
-        if: matrix.sca == 'owasp'
+        if: matrix.sca == 'owasp' && always()
         uses: actions/upload-artifact@v4
         with:
           name: owasp-result
