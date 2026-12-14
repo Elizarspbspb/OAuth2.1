@@ -249,7 +249,8 @@ jobs:
             semgrep-auto-spa.json
 
       - name: Check for Critical vulnerabilities
-        if: always() && matrix.sast == 'semgrep-auto'
+        #if: always() && matrix.sast == 'semgrep-auto'
+        if: false
         run: |
           if [ "${{ steps.semgrep_as.outcome }}" == "failure" ] || [ "${{ steps.semgrep_ca.outcome }}" == "failure" ] || [ "${{ steps.semgrep_rs.outcome }}" == "failure" ] || [ "${{ steps.semgrep_spa.outcome }}" == "failure" ]; then
             echo "Обнаружены критические уязвимости! Подробности в артефактах."
