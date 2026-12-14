@@ -82,12 +82,13 @@ jobs:
           path: '.'
           # Выходной формат файла
           #format: 'SARIF,HTML'
-          format: 'JSON,HTML'
+          format: 'JSON'
           # --enableRetired - поиск устаревших библиотек JS
           # --failOnCVSS 3 - пайплайн упадет если CVSS >= 3.0
           # --enableHighRiskIndex - высокорискованные методы анализа
           # NVD_API_KEY - ключ качает инфу об уязвимостях
           args: >
+            --format SARIF,HTML
             --failOnCVSS 3
             --nvdApiKey ${{ secrets.NVD_API_KEY }}
 
