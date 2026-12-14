@@ -89,6 +89,7 @@ jobs:
         with:
           project: 'OAuth2.1'
           path: '.'
+          format: 'HTML'
           args: >
             --data .dc-data
             --updateonly
