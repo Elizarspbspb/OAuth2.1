@@ -66,10 +66,12 @@ jobs:
         if: matrix.sca == 'owasp'
         uses: actions/cache@v4
         with:
-          path: /usr/share/dependency-check/data
+          #path: /usr/share/dependency-check/data
+          path: .dc-data
           key: owasp-dc-data-${{ github.run_id }}
           restore-keys: |
             owasp-dc-data-
+          save-always: true
 
       - name: Run OWASP Dependency-Check
         if: matrix.sca == 'owasp'
@@ -88,6 +90,7 @@ jobs:
           # --enableHighRiskIndex - высокорискованные методы анализа
           # NVD_API_KEY - ключ качает инфу об уязвимостях
           args: >
+            --data .dc-data
             --format SARIF
             --failOnCVSS 3
             --nvdApiKey ${{ secrets.NVD_API_KEY }}
@@ -98,7 +101,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: owasp-result
-          path: owasp.json
+          path: |
+            owasp.html
+            owasp.sarif
 
       - name: Trivy SCA
         if: matrix.sca == 'trivy'
