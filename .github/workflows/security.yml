@@ -87,7 +87,7 @@ jobs:
         if: matrix.sca == 'owasp' && steps.dc-restore.outputs.cache-hit != 'true'
         uses: dependency-check/Dependency-Check_Action@main
         with:
-          project: 'AI-SEC-PLATFORM'
+          project: 'OAuth2.1'
           path: '.'
           args: >
             --data .dc-data
