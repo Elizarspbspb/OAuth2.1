@@ -62,10 +62,18 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Cache OWASP Dependency-Check Data
+        uses: actions/cache@v4
+        with:
+          path: /usr/share/dependency-check/data
+          key: owasp-dc-data-${{ github.run_id }}
+          restore-keys: |
+            owasp-dc-data-
+
       - name: Run OWASP Dependency-Check
-        # if: matrix.sca == 'owasp'
+        if: matrix.sca == 'owasp'
         # Модуль отключен - false, true - включен
-        if: false
+        # if: false
         uses: dependency-check/Dependency-Check_Action@main
         id: DependencyCheck
         with:
