@@ -541,7 +541,7 @@ jobs:
       - name: Check application
         run: |
           for i in {1..30}; do
-            if curl -f http://localhost:8000; then
+            if curl -f http://localhost:8002; then
               echo "Application is running"
               exit 0
             fi
@@ -551,5 +551,5 @@ jobs:
           done
 
           echo "Application did not start"
-          docker logs aouth2.1
+          docker logs oauth2.1
           exit 1
