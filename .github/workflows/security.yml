@@ -438,6 +438,11 @@ jobs:
         env:
           IMAGE_TAG: ${{ github.sha }}
         run: |
+          sudo apt-get install wget apt-transport-https gnupg 
+          wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | gpg --dearmor | sudo tee /usr/share/keyrings/trivy.gpg > /dev/null
+          echo "deb [signed-by=/usr/share/keyrings/trivy.gpg] https://aquasecurity.github.io/trivy-repo/deb generic main" | sudo tee -a /etc/apt/sources.list.d/trivy.list
+          sudo apt-get update && sudo apt-get install trivy
+          
           for image in $(docker compose config --images); do
             trivy image --scanners vuln,secret,misconfig --severity CRITICAL,HIGH,MEDIUM -f json -o "trivy-${image//[:\/]/_}.json" "$image"
           done
