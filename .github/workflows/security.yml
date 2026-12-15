@@ -483,36 +483,49 @@ jobs:
           path: trivy-*.json
 
       # Генерируем SBOM файл
-      - name: Generate SBOM
-        uses: aquasecurity/trivy-action@v0.36.0
-        with:
-          scan-type: "image"
-          #image-ref: "aouth2.1:${{ github.sha }}"
-          image-ref: ${{ matrix.image }}
-          format: "cyclonedx"
-          output: "sbom.cdx.json"
+      #- name: Generate SBOM
+      #  uses: aquasecurity/trivy-action@v0.36.0
+      #  with:
+      #    scan-type: "image"
+      #    #image-ref: "aouth2.1:${{ github.sha }}"
+      #    image-ref: ${{ matrix.image }}
+      #    format: "cyclonedx"
+      #    output: "sbom.cdx.json"
 
       # Двойная проверка по trivy
       # Сканируем SBOM файл
-      - name: Scan SBOM
-        uses: aquasecurity/trivy-action@v0.36.0
-        with:
-          scan-type: "sbom"
-          scan-ref: "sbom.cdx.json"
-          format: "json"
-          output: "trivy-sbom-vulns.json"
-          severity: "CRITICAL,HIGH,MEDIUM"
-          exit-code: "0"
+      #- name: Scan SBOM
+      #  uses: aquasecurity/trivy-action@v0.36.0
+      #  with:
+      #    scan-type: "sbom"
+      #    scan-ref: "sbom.cdx.json"
+      #    format: "json"
+      #    output: "trivy-sbom-vulns.json"
+      #    severity: "CRITICAL,HIGH,MEDIUM"
+      #    exit-code: "0"
+
+      # Генерируем SBOM файл и проверяем по trivy
+      - name: Generate SBOM and Scan
+        env:
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          for image in $(docker compose config --images); do
+            name="${image//[:\/]/_}"
+            # Генерация SBOM в формате CycloneDX
+            trivy image -f cyclonedx -o "sbom-${name}.cdx.json" "$image"
+            # Сканирование сгенерированного SBOM-файла
+            trivy sbom --severity CRITICAL,HIGH,MEDIUM -f json -o "trivy-sbom-${name}.json" "sbom-${name}.cdx.json"
+          done
 
       # Загружаем SBOM файл в артифакты
       - name: Upload SBOM in artifact
-        uses: actions/upload-artifact@v4
         if: always()
+        uses: actions/upload-artifact@v4
         with:
           name: sbom-report
           path: |
-            sbom.cdx.json
-            trivy-sbom-vulns.json
+            sbom-*.cdx.json
+            trivy-*.json
 
       # Запуск контейнера
       #- name: Run container
