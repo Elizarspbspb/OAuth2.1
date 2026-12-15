@@ -404,10 +404,10 @@ jobs:
           docker pull hashicorp/vault:latest
           docker pull postgres:16-alpine
       # Автоматизированная докачка
-      - name: Pull external images from docker-compose
-        env:
-          IMAGE_TAG: ${{ github.sha }}
-        run: docker compose pull --ignore-buildable
+      #- name: Pull external images from docker-compose
+      #  env:
+      #    IMAGE_TAG: ${{ github.sha }}
+      #  run: docker compose pull --ignore-buildable
 
       # Загрузка образа в артефакты
       #- name: Upload Docker Image to GitHub Artifacts
@@ -421,18 +421,26 @@ jobs:
       #- name: Load Docker image
       #  run: docker load -i /tmp/image.tar
 
-      # Trivy проверка образа
-      - name: Trivy image scan
-        uses: aquasecurity/trivy-action@v0.36.0
-        with:
-          #image-ref: aouth2.1:${{ github.sha }}
-          image-ref: ${{ matrix.image }}
-          scanners: vuln,secret,misconfig
-          format: json
-          #output: trivy-docker-image.json
-          output: trivy-${{ matrix.name }}.json
-          severity: CRITICAL,HIGH,MEDIUM
-          exit-code: 0
+      # Trivy проверка из Dockerfile образа с помощью aquasecurity
+      #- name: Trivy image scan
+      #  uses: aquasecurity/trivy-action@v0.36.0
+      #  with:
+      #    #image-ref: aouth2.1:${{ github.sha }}
+      #    image-ref: ${{ matrix.image }}
+      #    scanners: vuln,secret,misconfig
+      #    format: json
+      #    #output: trivy-docker-image.json
+      #    output: trivy-${{ matrix.name }}.json
+      #    severity: CRITICAL,HIGH,MEDIUM
+      #    exit-code: 0
+
+      - name: Trivy scan all images
+        env:
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          for image in $(docker compose config --images); do
+            trivy image --scanners vuln,secret,misconfig --severity CRITICAL,HIGH,MEDIUM -f json -o "trivy-${image//[:\/]/_}.json" "$image"
+          done
 
       # Сохранение отчета Trivy
       - name: Upload Trivy image scan result
@@ -440,7 +448,8 @@ jobs:
         with:
           name: trivy-docker-image-report    # Имя архива в GitHub
           #path: trivy-docker-image.json      # Имя файла
-          path: trivy-${{ matrix.name }}.json
+          #path: trivy-${{ matrix.name }}.json
+          path: trivy-*.json
 
       # Генерируем SBOM файл
       - name: Generate SBOM
