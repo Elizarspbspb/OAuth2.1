@@ -376,6 +376,8 @@ jobs:
             docker-compose.yml
           # Загрузить собранные образы в локальный Docker раннера (чтобы потом сделать docker compose up)
           load: true
+          allow: |
+            network.host
           # Включить кэширование слоев для всех сервисов, но есть риск затирания
           #set: |
           #  *.cache-from=type=gha
@@ -386,8 +388,8 @@ jobs:
             auth_server.cache-to=type=gha,mode=max,scope=auth
             resource_server.cache-from=type=gha,scope=resource
             resource_server.cache-to=type=gha,mode=max,scope=resource
-            client_app.cache-from=type=gha,scope=spa
-            client_app.cache-to=type=gha,mode=max,scope=spa
+            client_app.cache-from=type=gha,scope=client
+            client_app.cache-to=type=gha,mode=max,scope=client
             spa_client_app.cache-from=type=gha,scope=spa
             spa_client_app.cache-to=type=gha,mode=max,scope=spa
       # ИЛИ
