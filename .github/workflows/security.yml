@@ -131,8 +131,8 @@ jobs:
         with:
           name: owasp-result
           path: |
-            owasp.html
-            owasp.sarif
+            reports/dependency-check-report.html
+            reports/dependency-check-report.sarif
 
       - name: Trivy SCA
         if: matrix.sca == 'trivy'
