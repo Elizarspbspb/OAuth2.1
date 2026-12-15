@@ -62,6 +62,7 @@ services:
 
   # КОНТЕЙНЕР 2: Сервер авторизации OAuth 2.1
   auth_server:
+    image: oauth2-auth_server:${IMAGE_TAG:-latest}
     build: 
       context: ./auth_server
       network: host
@@ -80,6 +81,7 @@ services:
 
   # КОНТЕЙНЕР 3: Сервер ресурсов (Банк API)
   resource_server:
+    image: oauth2-resource_server:${IMAGE_TAG:-latest}
     build: 
       context: ./resource_server
       network: host
@@ -96,6 +98,7 @@ services:
 
   # КОНТЕЙНЕР 4: Клиентское ПО
   client_app:
+    image: oauth2-client_app:${IMAGE_TAG:-latest}
     build:
       context: ./client_app
       network: host
@@ -122,6 +125,7 @@ services:
       
   # КОНТЕЙНЕР 5: Клиентское SPA
   spa_client_app:
+    image: oauth2-spa_client_app:${IMAGE_TAG:-latest}
     build: 
       context: ./spa_client_app
       network: host

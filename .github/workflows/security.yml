@@ -356,35 +356,79 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      # Сборка с сохранением и чтением кэша из GitHub
-      - name: Build Docker image
-        uses: docker/build-push-action@v6
+      # Сборка по Dockerfile с сохранением и чтением кэша из GitHub
+      #- name: Build Docker image
+      #  uses: docker/build-push-action@v6
+      #  with:
+      #    context: .
+      #    tags: aouth2.1:${{ github.sha }}
+      #    outputs: type=docker,dest=/tmp/image.tar    # Сохранение образа в артефакты для запуска на этой же машине
+      #    cache-from: type=gha                        # Поиск кэша прошлых сборок в облаке GitHub
+      #    cache-to: type=gha,mode=max                 # Запись нового кэша библиотек в облако GitHub
+
+      # Сборка образа по docker-compose
+      - name: Build Docker-compose images with cache
+        uses: docker/bake-action@v5
+        env:
+          IMAGE_TAG: ${{ github.sha }}
         with:
-          context: .
-          tags: aouth2.1:${{ github.sha }}
-          outputs: type=docker,dest=/tmp/image.tar    # Сохранение образа в артефакты для запуска на этой же машине
-          cache-from: type=gha                        # Поиск кэша прошлых сборок в облаке GitHub
-          cache-to: type=gha,mode=max                 # Запись нового кэша библиотек в облако GitHub
+          files: |
+            docker-compose.yml
+          # Загрузить собранные образы в локальный Docker раннера (чтобы потом сделать docker compose up)
+          load: true
+          # Включить кэширование слоев для всех сервисов, но есть риск затирания
+          #set: |
+          #  *.cache-from=type=gha
+          #  *.cache-to=type=gha,mode=max
+          # В set только сервисы, у которых в docker-compose.yml есть секция build:
+          set: |
+            auth_server.cache-from=type=gha,scope=auth
+            auth_server.cache-to=type=gha,mode=max,scope=auth
+            resource_server.cache-from=type=gha,scope=resource
+            resource_server.cache-to=type=gha,mode=max,scope=resource
+            client_app.cache-from=type=gha,scope=spa
+            client_app.cache-to=type=gha,mode=max,scope=spa
+            spa_client_app.cache-from=type=gha,scope=spa
+            spa_client_app.cache-to=type=gha,mode=max,scope=spa
+      # ИЛИ
+      #- name: Build images Bake
+      #  run: |
+      #    docker buildx bake --file docker-compose.yml --set "*.cache-from=type=gha" --set "*.cache-to=type=gha,mode=max" --load
+
+      # Докачать сторонние образы в Docker раннер из docker-compose где нет секции build: 
+      # Ручное вписание
+      - name: Pull base images from docker-compose
+        run: |
+          docker pull hashicorp/vault:latest
+          docker pull postgres:16-alpine
+      # Автоматизированная докачка
+      - name: Pull external images from docker-compose
+        env:
+          IMAGE_TAG: ${{ github.sha }}
+        run: docker compose pull --ignore-buildable
 
       # Загрузка образа в артефакты
-      - name: Upload Docker Image to GitHub Artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: docker-image-aouth2.1-${{ github.run_number }}
-          path: /tmp/image.tar
-          retention-days: 5   # Дни хранения
+      #- name: Upload Docker Image to GitHub Artifacts
+      #  uses: actions/upload-artifact@v4
+      #  with:
+      #    name: docker-image-aouth2.1-${{ github.run_number }}
+      #    path: /tmp/image.tar
+      #    retention-days: 5   # Дни хранения
 
       # Загрузка образа в локальный Docker движок Runner
-      - name: Load Docker image
-        run: docker load -i /tmp/image.tar
+      #- name: Load Docker image
+      #  run: docker load -i /tmp/image.tar
 
       # Trivy проверка образа
       - name: Trivy image scan
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          image-ref: aouth2.1:${{ github.sha }}
+          #image-ref: aouth2.1:${{ github.sha }}
+          image-ref: ${{ matrix.image }}
+          scanners: vuln,secret,misconfig
           format: json
-          output: trivy-docker-image.json
+          #output: trivy-docker-image.json
+          output: trivy-${{ matrix.name }}.json
           severity: CRITICAL,HIGH,MEDIUM
           exit-code: 0
 
@@ -393,14 +437,16 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: trivy-docker-image-report    # Имя архива в GitHub
-          path: trivy-docker-image.json      # Имя файла
+          #path: trivy-docker-image.json      # Имя файла
+          path: trivy-${{ matrix.name }}.json
 
       # Генерируем SBOM файл
       - name: Generate SBOM
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: "image"
-          image-ref: "aouth2.1:${{ github.sha }}"
+          #image-ref: "aouth2.1:${{ github.sha }}"
+          image-ref: ${{ matrix.image }}
           format: "cyclonedx"
           output: "sbom.cdx.json"
 
@@ -427,8 +473,13 @@ jobs:
             trivy-sbom-vulns.json
 
       # Запуск контейнера
-      - name: Run container
-        run: docker run -d --name aouth2.1 -p 8000:8000 aouth2.1:${{ github.sha }}
+      #- name: Run container
+      #  run: docker run -d --name aouth2.1 -p 8000:8000 aouth2.1:${{ github.sha }}
+
+      # Запуск контейнера
+      # Локально было так - sudo docker compose up --build
+      - name: Start containers
+        run: docker compose up -d --no-build --wait
 
       - name: Check application
         run: |
