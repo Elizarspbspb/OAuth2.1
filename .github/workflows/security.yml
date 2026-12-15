@@ -343,7 +343,8 @@ jobs:
   DAST:
     needs: [SAST_GATE]
     runs-on: ubuntu-latest
-
+    env:
+      IMAGE_TAG: ${{ github.sha }}
 #    strategy:
 #      matrix:
 #        dast_scanner: [nuclei, nuclei-custom, zap-baseline, zap-full]
@@ -375,8 +376,6 @@ jobs:
       # Сборка образа по docker-compose
       - name: Build Docker-compose images with cache
         uses: docker/bake-action@v5
-        env:
-          IMAGE_TAG: ${{ github.sha }}
         with:
           files: |
             docker-compose.yml
@@ -448,8 +447,8 @@ jobs:
           sudo apt-get update && sudo apt-get install trivy
 
       - name: Trivy scan all images
-        env:
-          IMAGE_TAG: ${{ github.sha }}
+        #env:
+        #  IMAGE_TAG: ${{ github.sha }}
         run: |
           for image in $(docker compose config --images); do
             trivy image --scanners vuln,secret,misconfig --severity CRITICAL,HIGH,MEDIUM -f json -o "trivy-${image//[:\/]/_}.json" "$image"
@@ -506,8 +505,8 @@ jobs:
 
       # Генерируем SBOM файл и проверяем по trivy
       - name: Generate SBOM and Scan
-        env:
-          IMAGE_TAG: ${{ github.sha }}
+        #env:
+        #  IMAGE_TAG: ${{ github.sha }}
         run: |
           for image in $(docker compose config --images); do
             name="${image//[:\/]/_}"
