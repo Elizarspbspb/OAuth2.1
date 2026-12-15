@@ -345,6 +345,9 @@ jobs:
     runs-on: ubuntu-latest
     env:
       IMAGE_TAG: ${{ github.sha }}
+      POSTGRES_ADMIN_PASS: ${{ secrets.POSTGRES_ADMIN_PASS }}
+      DB_APP_PASSWORD: ${{ secrets.DB_APP_PASSWORD }}
+      DB_RESOURCE_PASSWORD: ${{ secrets.DB_RESOURCE_PASSWORD }}
 #    strategy:
 #      matrix:
 #        dast_scanner: [nuclei, nuclei-custom, zap-baseline, zap-full]
