@@ -35,9 +35,16 @@ ai-llm-security-lab/
 **Цель:** закрыть базу по атакам на LLM, научиться вручную находить инъекции и эксплуатировать веб-обвязку.
 
 - [ ] **Неделя 1. Стандарты и тактики атак:**
+  - [ ] Изучить **OWASP AI Security and Privacy Guide (OWASP AI Exchange)** (фокус на общую таксономию угроз ИИ, жизненный цикл AI-систем, защиту данных при обучении и инференсе, а также меры контроля безопасности и приватности) в `01-theory-and-frameworks/`.
+
+  - [ ] Изучить **OWASP Machine Learning Security Top 10** (фокус на *ML01 Input Manipulation / Evasion*, *ML02 Data Poisoning*, *ML03 Model Inversion*, *ML04 Membership Inference*, *ML05 Model Theft*, *ML06 AI Supply Chain Attacks*) в `01-theory-and-frameworks/`.
+
   - [ ] Изучить **OWASP Top 10 for Large Language Model Applications** (фокус на *LLM01 Prompt Injection* (прямые и непрямые инъекции), *LLM02 Sensitive Info Disclosure* (утечки системных промптов и данных), *LLM05 Improper Output Handling* (XSS, SQLi, RCE через ответ нейросети), *LLM06 Excessive Agency* (избыточные права ИИ-агентов при вызове функций/API), *LLM08: Vector and Embedding Weaknesses* (уязвимости RAG и векторных БД)) в `01-theory-and-frameworks/`.
-  - [ ] Изучить матрицу **MITRE ATLAS** — разобрать жизненный цикл атаки на AI-систему (Reconnaissance, ML Attack Staging, Exfiltration).
-  - [ ] Освоить базовые техники **продвинутого промпт-инжиниринга для эксплойтов** (ролевые обходы, кодирование в Base64/ROT13, многошаговое усыпление бдительности, непрямые инъекции).
+
+  - [ ] Изучить матрицу **MITRE ATLAS** (фокус на *AML.T0051* LLM Prompt Injection, *AML.T0054* LLM Jailbreak, *AML.T0056* Extract LLM System Prompt, *AML.T0048* Exfiltration via AI Agent, *AML.T0020* Poison Training Data) и разграничить базовые понятия **AI / ML / LLM / RAG / Agents** в `01-theory-and-frameworks/`.
+
+  - [ ] Освоить техники **продвинутого промпт-инжиниринга для атак** (фокус на *Roleplay / смену контекста*, *обфускацию через Base64/ROT13*, *разделение нагрузки Payload Splitting*, *смену языка / переполнение контекста* и *непрямые инъекции Indirect Prompt Injection* через внешние документы) в `01-theory-and-frameworks/`.
+
   
 - [ ] **Неделя 2. Практика на бесплатных тренажерах:**
   - [ ] Пройти игру **Gandalf от Lakera** (все уровни с сохранением удачных промптов в `02-web-llm-labs/`).
@@ -106,9 +113,10 @@ ai-llm-security-lab/
 ### Стандарты и базы знаний
 | Название | Назначение | Ссылка |
 | :--- | :--- | :--- |
-| **OWASP Top 10 for LLM** | Главный стандарт рисков безопасности LLM-приложений | https://genai.owasp.org/llm-top-10/ |
-| **MITRE ATLAS** | Матрица тактик и техник атак на системы искусственного интеллекта | https://atlas.mitre.org/ |
+| **OWASP AI Security and Privacy Guide (AI Exchange)** | Глобальное руководство по безопасности и приватности систем искусственного интеллекта | https://owaspai.org |
 | **OWASP ML Security Top 10** | Топ-10 уязвимостей классического машинного обучения | https://owasp.org/www-project-machine-learning-security-top-10/ |
+| **OWASP Top 10 for LLM** | Главный стандарт рисков безопасности LLM-приложений (включая версию 2025 года и русский перевод) | https://genai.owasp.org/llm-top-10/ |
+| **MITRE ATLAS** | Матрица тактик и техник атак на системы искусственного интеллекта | https://atlas.mitre.org/ |
 | **NIST AI RMF** | Фреймворк управления рисками ИИ | https://www.nist.gov/itl/ai-risk-management-framework |
 
 ### Бесплатные лаборатории и тренажеры
