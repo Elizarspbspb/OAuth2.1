@@ -345,6 +345,26 @@ schemathesis run http://localhost:8001/openapi.json \
    ```bash
    sudo docker compose down -v
    ```
+Запустил, но там будет ошибка так как не созданы секреты для сервисов. Если **в режиме dev** то, надо заходить в менеджер секретов vault и создать их там как из docker-compose:
+* URL: http://0.0.0.0:8200
+* Method: Token
+* Token: VAULT_DEV_ROOT_TOKEN_ID: "root-dev-token"
+
+В **не-dev режиме** задать свой пароль заранее нельзя — Vault сам генерирует криптографически стойкий токен. Теперь для входа в UI вместо фиксированного root-dev-token нужно использовать случайный root_token, который Vault сгенерировал при первой инициализации и записал в файл `init_keys.json` (выглядит примерно как hvs.xxxxxxxxxxxx).
+
+### Как узнать текущий токен для входа в UI:
+Выполните в терминале команду, которая достанет только `root_token` из файла внутри контейнера:
+```bash
+docker compose exec vault grep -o '"root_token": *"[^"]*"' /vault/file/init_keys.json | cut -d'"' -f4
+```
+(Либо просто выведите весь файл: docker compose exec vault cat /vault/file/init_keys.json и скопируйте значение поля root_token.)
+
+* **Просмотр сгенерированных секретов в Vault через CLI:**
+```bash
+  TOKEN=\$(docker compose exec -T vault grep -o '"root_token": *"[^"]*"' /vault/file/init_keys.json | cut -d'"' -f4)
+  docker compose exec -e VAULT_ADDR=http://127.0.0.1:8200 -e VAULT_TOKEN="\$TOKEN" vault vault kv get secret/db
+  docker compose exec -e VAULT_ADDR=http://127.0.0.1:8200 -e VAULT_TOKEN="\$TOKEN" vault vault kv get secret/myapp
+```
 
 # 7. База Данных
 В ней 2 пользователя bank_admin и auth_app. 
@@ -382,3 +402,124 @@ docker exec -it auth_db psql -U bank_admin -d auth_db
 ```bash
 docker exec -it auth_db psql -U bank_admin -d resource_db
 ```
+
+# 8. Архитектура секретов и хранилищ данных
+В проекте используется связка **HashiCorp Vault** и **Docker Volumes** для безопасной генерации и передачи паролей без хранения их в открытом виде в Git или `.env`.
+
+## 8.1 Схема работы (порядок запуска)
+1. **`vault`** запускается в `dev`-режиме (все секреты живут только в оперативной памяти).
+2. **`vault-init`** ждет старта `vault`, генерирует случайные ключи/пароли, сохраняет их в Vault и кладет временные файлы для инициализации в общие тома (`app_token_vol` и `db_secrets_vol`), после чего завершает работу.
+3. **`auth_db`** стартует только после успешного завершения `vault-init`, читает сгенерированные пароли из тома `db_secrets_vol` и создает базу данных и пользователей.
+4. **`auth_server` / `resource_server` / `client_app`** запускаются последними, берут токен доступа из `app_token_vol` и по API забирают нужные секреты напрямую из `vault`.
+
+---
+
+## 8.2 Карта путей и томов (где что лежит)
+
+| Имя тома (Volume) | Путь в `vault-init` | Путь в других контейнерах |
+| :--- | :--- | :--- |
+| **`app_token_vol`** Ограниченный Read-Only токен для приложений, чтобы они могли читать секреты из Vault. | `/app_token_vol/token` | `/run/vault/token` *(в приложениях, `:ro`)* |
+| **`db_secrets_vol`** Временные файлы с паролями (`postgres_admin_pass`, `db_app_pass`, `db_res_pass`) для первого запуска PostgreSQL. | `/db_secrets/...` | `/run/db_secrets/...` *(в `auth_db`, `:ro`)* | 
+| **`auth_pg_data`** Сами файлы базы данных PostgreSQL (таблицы, пользователи, хеши паролей). | — | `/var/lib/postgresql/data` *(в `auth_db`)* | 
+| **`vault_data`** Примонтирован, но **не используется** в `dev`-режиме (Vault держит всё в RAM). | — | `/vault/file` *(в `vault`)* |
+
+---
+
+## 8.3 Что происходит при перезапуске и пересоздании контейнеров
+
+Из-за того, что `vault` работает в оперативной памяти (`dev`-режим), а база данных `auth_db` сохраняет данные на диск (`auth_pg_data`), важно правильно перезапускать стенд:
+
+* **Обычный перезапуск (`docker compose restart` или `down` без флагов):**
+  * **Vault** очистит память и забудет старые секреты.
+  * **`vault-init`** запустится заново и сгенерирует **новые** случайные пароли.
+  * **PostgreSQL (`auth_db`)** увидит, что том `auth_pg_data` уже не пустой, пропустит скрипт инициализации и **оставит старые пароли**.
+  * *Итог:* Пароли в Vault и в базе данных перестанут совпадать, приложения не смогут подключиться к БД.
+
+* **Правильный полный перезапуск с чистого листа (`docker compose down -v`):**
+  * Флаг `-v` удаляет все тома (`auth_pg_data`, `app_token_vol`, `db_secrets_vol`).
+  * При следующем `docker compose up -d` вся цепочка отработает заново: сгенерируются новые пароли, запишутся в Vault и с ними же инициализируется чистая база данных.
+
+## 8.4 Доступ к веб-интерфейсу Vault
+* **Адрес:** `http://localhost:8200/ui`
+* **Метод входа:** `Token`
+* **Токен:** `root-dev-token`
+
+## 8.5 Настройка Vault с сохранением на диск (Production-like режим)
+В обычном (не dev) режиме `Vault` сохраняет данные в том `vault_data`, но при каждом перезапуске контейнера его нужно инициализировать (1 раз) и распечатывать (unseal) с помощью ключа, который можно хранить в том же томе для локального стенда.
+
+* Создать файл `./vault/config.hcl`:
+```hcl
+storage "file" {
+  path = "/vault/file"
+}
+listener "tcp" {
+  address     = "0.0.0.0:8200"
+  tls_disable = 1
+}
+ui = true
+```
+
+* Обновите vault и vault-init в docker-compose.yml:
+Уберите переменные `VAULT_DEV_*` и пробросьте конфиг:
+```yaml
+  vault:
+    image: hashicorp/vault:latest
+    ports:
+      - "8200:8200"
+    volumes:
+      - vault_data:/vault/file
+      - ./vault/config.hcl:/vault/config/config.hcl:ro
+    cap_add:
+      - IPC_LOCK
+    command: server -config=/vault/config/config.hcl
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "8200"]
+      interval: 2s
+      timeout: 2s
+      retries: 10
+
+  vault-init:
+    image: hashicorp/vault:latest
+    user: root
+    depends_on:
+      vault:
+        condition: service_healthy
+    environment:
+      VAULT_ADDR: "http://vault:8200"
+    volumes:
+      - vault_data:/vault/file # Нужен для сохранения unseal-ключа между перезапусками
+      - ./client_app/init_vault.sh:/init_vault.sh
+      - ./client_app/app_policy.hcl:/vault/config/app_policy.hcl
+      - app_token_vol:/app_token_vol
+      - db_secrets_vol:/db_secrets
+    command: sh /init_vault.sh
+```
+* Добавьте авто-инициализацию и `unseal` в начало `init_vault.sh`. Скрипт проверит, инициализирован ли `Vault`. Если нет — создаст ключи и секреты; если да (после рестарта) — просто распечатает хранилище, не перезаписывая старые пароли БД:
+```sh
+#!/bin/sh
+set -e
+sleep 2
+
+KEYS_FILE="/vault/file/init_keys.json"
+
+# 1. Инициализация (только при самом первом запуске)
+if [ ! -f "$KEYS_FILE" ]; then
+  echo "Первичная инициализация Vault..."
+  vault operator init -key-shares=1 -key-threshold=1 -format=json > "$KEYS_FILE"
+fi
+
+UNSEAL_KEY=$(grep -o '"unseal_keys_b64":\s*\[\s*"[^"]*"' "$KEYS_FILE" | cut -d'"' -f4)
+ROOT_TOKEN=$(grep -o '"root_token":\s*"[^"]*"' "$KEYS_FILE" | cut -d'"' -f4)
+
+# 2. Распечатывание (при каждом запуске/рестарте)
+vault operator unseal "$UNSEAL_KEY"
+export VAULT_TOKEN="$ROOT_TOKEN"
+
+# 3. Включаем KV-хранилище и генерируем пароли, только если их еще нет
+if ! vault secrets list | grep -q "^secret/"; then
+  vault secrets enable -path=secret kv-v2
+
+  GENERATED_JWT=$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n')
+fi
+```
+> **💡 Примечание по безопасности (проблема Secret Zero):** В этом локальном стенде ключ распечатывания (`unseal_key`) и `root_token` сохраняются в `init_keys.json` для автоматического старта после перезагрузки. В продакшн-среде так не делают: для защиты от компрометации диска используется **Cloud Auto-Unseal** (через облачный KMS) либо ручной ввод разделенных ключей по схеме **Shamir's Secret Sharing**.

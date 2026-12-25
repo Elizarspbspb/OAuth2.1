@@ -5,12 +5,26 @@ services:
     ports:
       - "8200:8200"
     environment:
-      VAULT_DEV_ROOT_TOKEN_ID: "root-dev-token"   # Рут пароль для входа администратора
-      VAULT_DEV_LISTEN_ADDRESS: "0.0.0.0:8200"    # Разрешение принимать запросы с разных контейнеров
+    #  VAULT_DEV_ROOT_TOKEN_ID: "root-dev-token"   # Рут пароль для входа администратора
+    #  VAULT_DEV_LISTEN_ADDRESS: "0.0.0.0:8200"    # Разрешение принимать запросы с разных контейнеров
+      VAULT_ADDR: "http://127.0.0.1:8200"
+      VAULT_API_ADDR: "http://0.0.0"
+      VAULT_LOCAL_CONFIG: >
+        {
+          "storage": {"file": {"path": "/vault/file"}},
+          "listener": [{"tcp": {"address": "0.0.0.0:8200", "tls_disable": 1}}],
+          "api_addr": "http://0.0.0",
+          "disable_clustering": true,
+          "disable_mlock": true,
+          "ui": true
+        }
     volumes:
       - vault_data:/vault/file    # Постоянный диск для хранения при перезапуске
+      #- ./vault/config.hcl:/vault/config/config.hcl:ro
     cap_add:
       - IPC_LOCK    # Запрет сброса данных из опер. памяти на диск. 
+    #command: server -config=/vault/config/config.hcl
+    command: server
     healthcheck:    # Проверка работы контейнера
       #test: ["CMD", "wget", "-q", "--spider", "http://127.0.0"]
       #test: ["CMD", "vault", "status"]
@@ -28,11 +42,13 @@ services:
         condition: service_healthy    # Ожидание запуска контейнера vault
     environment:
       VAULT_ADDR: "http://vault:8200" # адрес в локальной сети Docker
-      VAULT_TOKEN: "root-dev-token"   # Даем права админа для записи секретов
+      #VAULT_TOKEN: "root-dev-token"   # Даем права админа для записи секретов
     volumes:
+      - vault_data:/vault/file # Нужен для сохранения unseal-ключа между перезапусками
       - ./client_app/init_vault.sh:/init_vault.sh    # Прокидываем скрипт настройки внутри контейнера 
       - ./client_app/app_policy.hcl:/vault/config/app_policy.hcl  # Прокидываем файл с правилами доступа
       - app_token_vol:/app_token_vol      # Общая директория в памяти, где будет токен
+      - db_secrets_vol:/db_secrets  # Новый том для передачи паролей в БД
     command: sh /init_vault.sh
     #command: sh -c "chown -R appuser:appuser /app_token_vol && /init_vault.sh"       
 
@@ -41,18 +57,23 @@ services:
   auth_db:
     image: postgres:16-alpine
     container_name: auth_db
+    depends_on:
+      vault-init:
+        condition: service_completed_successfully # Ждем, пока vault-init сгенерирует пароли
     environment:
       POSTGRES_USER: bank_admin
       #POSTGRES_PASSWORD: secret_pass
-      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASS}   # пароль админа (берется из .env)
+      #POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASS}   # пароль админа (берется из .env)
+      POSTGRES_PASSWORD_FILE: /run/db_secrets/postgres_admin_pass # Postgres сам прочитает пароль из файла
       POSTGRES_DB: auth_db
-      DB_APP_PASSWORD: ${DB_APP_PASSWORD}
-      DB_RESOURCE_PASSWORD: ${DB_RESOURCE_PASSWORD}
+      #DB_APP_PASSWORD: ${DB_APP_PASSWORD}
+      #DB_RESOURCE_PASSWORD: ${DB_RESOURCE_PASSWORD}
     #ports:  # откроет доступ из внешней сети по порту
     #  - "5432:5432"
     volumes:
       - auth_pg_data:/var/lib/postgresql/data
       #- ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro  # скрипт сработает при создании БД
+      - db_secrets_vol:/run/db_secrets:ro # Подключаем том с паролями в режиме чтения  
       - ./init.sql.sh:/docker-entrypoint-initdb.d/init.sql.sh:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U bank_admin -d auth_db"]
@@ -69,15 +90,21 @@ services:
     container_name: auth_server
     ports:  # откроет доступ из внешней сети по порту
       - "8000:8000"
-    environment:
-      #DATABASE_URL: postgresql+psycopg://bank_admin:secret_pass@auth_db:5432/auth_db
-      DATABASE_URL: postgresql+psycopg://auth_app:${DB_APP_PASSWORD}@auth_db:5432/auth_db
+    #environment:
+    #  #DATABASE_URL: postgresql+psycopg://bank_admin:secret_pass@auth_db:5432/auth_db
+    #  DATABASE_URL: postgresql+psycopg://auth_app:${DB_APP_PASSWORD}@auth_db:5432/auth_db
     depends_on:
       auth_db:
         condition: service_healthy
+    volumes:
+      - db_secrets_vol:/run/db_secrets:ro  # Подключаем том с паролями от vault-init
     secrets:
       - jwt_secret
       - jwt_algor
+    #entrypoint: >
+    #  sh -c 'export DATABASE_URL="postgresql+psycopg://auth_app:$(cat /run/db_secrets/db_app_pass)@auth_db:5432/auth_db" && exec uvicorn main:app --host 0.0.0.0 --port 8000'
+    entrypoint: >
+      sh -c 'export DATABASE_URL="postgresql+psycopg://auth_app:$(cat /run/db_secrets/db_app_pass)@auth_db:5432/auth_db" && exec uvicorn auth_server:app --host 0.0.0.0 --port 8000'
 
   # КОНТЕЙНЕР 3: Сервер ресурсов (Банк API)
   resource_server:
@@ -90,11 +117,16 @@ services:
       - "8001:8001"
     environment:
       #DATABASE_URL: postgresql+psycopg://bank_admin:secret_pass@auth_db:5432/auth_db
-      DATABASE_URL: postgresql+psycopg://resource_app:${DB_RESOURCE_PASSWORD}@auth_db:5432/resource_db
+    #  DATABASE_URL: postgresql+psycopg://resource_app:${DB_RESOURCE_PASSWORD}@auth_db:5432/resource_db
       JWKS_URL: http://auth_server:8000/.well-known/jwks.json
     depends_on:
       auth_server:
         condition: service_started
+    volumes:
+      - db_secrets_vol:/run/db_secrets:ro  # Подключаем тот же том с паролями
+    entrypoint: >
+      sh -c 'export DATABASE_URL="postgresql+psycopg://resource_app:$(cat /run/db_secrets/db_res_pass)@auth_db:5432/resource_db" && exec uvicorn resourse_server:app --host 0.0.0.0 --port 8001'
+
 
   # КОНТЕЙНЕР 4: Клиентское ПО
   client_app:
@@ -140,6 +172,7 @@ volumes:
   vault_data:
   auth_pg_data:
   app_token_vol:
+  db_secrets_vol:
 
 secrets:
   jwt_secret:

@@ -1,6 +1,9 @@
 #!/bin/sh
 set -e
 
+DB_APP_PASSWORD=$(cat /run/db_secrets/db_app_pass)
+DB_RESOURCE_PASSWORD=$(cat /run/db_secrets/db_res_pass)
+
 # ==========================================
 # 1. НАСТРОЙКА ПЕРВОЙ БАЗЫ: auth_db
 # ==========================================
