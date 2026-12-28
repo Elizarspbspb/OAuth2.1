@@ -79,7 +79,7 @@ def seed_db():
 def get_jwks():
     return JWKS_DATA
 
-
+# curl -s -o /dev/null -w "%{http_code}\n" "http://localhost:8000/authorize?response_type=code&client_id=my_client_app&redirect_uri=http%3A%2F%2Flocalhost%3A8002%2Fcallback&scope=openid"
 @app.get("/authorize")
 def authorize_get(
     request: Request,

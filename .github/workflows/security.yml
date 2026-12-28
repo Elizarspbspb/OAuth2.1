@@ -538,18 +538,78 @@ jobs:
       - name: Start containers
         run: docker compose up -d --no-build --wait
 
-      - name: Check application
+      - name: Check vault:8200
         run: |
           for i in {1..30}; do
-            if curl -f http://localhost:8002; then
-              echo "Application is running"
+            if curl -s -o /dev/null -w "%{http_code}\n" "http://127.0.0.1:8200/ui/vault/auth"; then
+              echo "vault is running"
               exit 0
             fi
-
-            echo "Waiting for application..."
+            echo "Waiting for vault..."
             sleep 2
           done
 
-          echo "Application did not start"
+          echo "vault did not start"
+          docker logs oauth2.1
+          exit 1
+
+      - name: Check client_app:8002
+        run: |
+          for i in {1..30}; do
+            # if curl -f http://localhost:8002; then
+            if curl -s -o /dev/null -w "%{http_code}\n" "http://localhost:8002"; then
+              echo "client_app is running"
+              exit 0
+            fi
+            echo "Waiting for client_app..."
+            sleep 2
+          done
+
+          echo "client_app did not start"
+          docker logs oauth2.1
+          exit 1
+
+      - name: Check auth_server:8000
+        run: |
+          for i in {1..30}; do
+            if curl -s -o /dev/null -w "%{http_code}\n" "http://localhost:8000/authorize?response_type=code&client_id=my_client_app&redirect_uri=http%3A%2F%2Flocalhost%3A8002%2Fcallback&scope=openid"; then
+              echo "auth_server is running"
+              exit 0
+            fi
+            echo "Waiting for auth_server..."
+            sleep 2
+          done
+
+          echo "auth_server did not start"
+          docker logs oauth2.1
+          exit 1
+
+      - name: Check resource_server:8001
+        run: |
+          for i in {1..30}; do
+            if curl -s -o /dev/null -w "%{http_code}\n" "http://localhost:8001/openapi.json"; then
+              echo "resource_server is running"
+              exit 0
+            fi
+            echo "Waiting for resource_server..."
+            sleep 2
+          done
+
+          echo "resource_server did not start"
+          docker logs oauth2.1
+          exit 1
+
+      - name: Check spa_client_app:8003
+        run: |
+          for i in {1..30}; do
+            if curl -s -o /dev/null -w "%{http_code}\n" "http://localhost:8003"; then
+              echo "spa_client_app is running"
+              exit 0
+            fi
+            echo "Waiting for spa_client_app..."
+            sleep 2
+          done
+
+          echo "spa_client_app did not start"
           docker logs oauth2.1
           exit 1
