@@ -541,11 +541,12 @@ jobs:
       - name: Check vault:8200
         run: |
           for i in {1..30}; do
-            if curl -s -o /dev/null -w "%{http_code}\n" "http://127.0.0.1:8200/ui/vault/auth"; then
-              echo "vault is running"
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:8200/ui/vault/auth")
+            if [ "$STATUS" -eq 200 ]; then
+              echo "vault is running (код 200)"
               exit 0
             fi
-            echo "Waiting for vault..."
+            echo "Waiting for vault: $STATUS ..."
             sleep 2
           done
 
@@ -557,11 +558,12 @@ jobs:
         run: |
           for i in {1..30}; do
             # if curl -f http://localhost:8002; then
-            if curl -s -o /dev/null -w "%{http_code}\n" "http://localhost:8002"; then
-              echo "client_app is running"
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}\n" "http://localhost:8002")
+            if [ "$STATUS" -eq 200 ]; then
+              echo "client_app is running (код 200)"
               exit 0
             fi
-            echo "Waiting for client_app..."
+            echo "Waiting for client_app: $STATUS ..."
             sleep 2
           done
 
@@ -572,11 +574,12 @@ jobs:
       - name: Check auth_server:8000
         run: |
           for i in {1..30}; do
-            if curl -s -o /dev/null -w "%{http_code}\n" "http://localhost:8000/authorize?response_type=code&client_id=my_client_app&redirect_uri=http%3A%2F%2Flocalhost%3A8002%2Fcallback&scope=openid"; then
-              echo "auth_server is running"
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}\n" "http://localhost:8000/authorize?response_type=code&client_id=my_client_app&redirect_uri=http%3A%2F%2Flocalhost%3A8002%2Fcallback&scope=openid")
+            if [ "$STATUS" -eq 200 ]; then
+              echo "auth_server is running (код 200)"
               exit 0
             fi
-            echo "Waiting for auth_server..."
+            echo "Waiting for auth_server: $STATUS ..."
             sleep 2
           done
 
@@ -587,11 +590,12 @@ jobs:
       - name: Check resource_server:8001
         run: |
           for i in {1..30}; do
-            if curl -s -o /dev/null -w "%{http_code}\n" "http://localhost:8001/openapi.json"; then
-              echo "resource_server is running"
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}\n" "http://localhost:8001/openapi.json")
+            if [ "$STATUS" -eq 200 ]; then
+              echo "resource_server is running (код 200)"
               exit 0
             fi
-            echo "Waiting for resource_server..."
+            echo "Waiting for resource_server: $STATUS ..."
             sleep 2
           done
 
@@ -602,11 +606,12 @@ jobs:
       - name: Check spa_client_app:8003
         run: |
           for i in {1..30}; do
-            if curl -s -o /dev/null -w "%{http_code}\n" "http://localhost:8003"; then
-              echo "spa_client_app is running"
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}\n" "http://localhost:8003")
+            if [ "$STATUS" -eq 200 ]; then
+              echo "spa_client_app is running (код 200)"
               exit 0
             fi
-            echo "Waiting for spa_client_app..."
+            echo "Waiting for spa_client_app: $STATUS ..."
             sleep 2
           done
 
